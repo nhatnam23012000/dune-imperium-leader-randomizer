@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import './App.css'
+import CardList from './components/CardList'
+import Navbar from './components/Navbar'
 
 function App() {
+  const [activeTab, setActiveTab] = useState('randomizer')
   // Dune Imperium Leaders - you can customize this list
   const allLeaders = [
     '"Princess" Yuna Moritani',
@@ -64,7 +67,7 @@ function App() {
 
   const summonLeaders = () => {
     const numberOfLeadersToSelect = numberOfPlayers + 1;
-    
+
     if (selectedLeaders.length < numberOfLeadersToSelect) {
       alert(`You need at least ${numberOfLeadersToSelect} leaders selected for ${numberOfPlayers} players!`);
       return;
@@ -90,71 +93,77 @@ function App() {
 
   return (
     <div className="app-container">
-      <h1 className="title">🏜️ Dune Imperium Leader Randomizer</h1>
-      
-      <div className="main-content">
-        {/* Leader Selection Section */}
-        <section className="section">
-          <h2>Select Leaders</h2>
-          <div className="selection-controls">
-            <button onClick={selectAllLeaders} className="btn-secondary">
-              Select All
-            </button>
-            <button onClick={deselectAllLeaders} className="btn-secondary">
-              Deselect All
-            </button>
-            <span className="selection-count">
-              {selectedLeaders.length} / {allLeaders.length} selected
-            </span>
-          </div>
-          
-          <div className="leaders-grid">
-            {allLeaders.map((leader) => (
-              <div
-                key={leader}
-                className={`leader-card ${selectedLeaders.includes(leader) ? 'selected' : 'deselected'}`}
-                onClick={() => toggleLeader(leader)}
-              >
-                <span className="leader-name">{leader}</span>
-                <span className="checkmark">{selectedLeaders.includes(leader) ? '✓' : ''}</span>
+      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {activeTab === 'randomizer' && (
+        <div className="content">
+          <h1 className="title">🏜️ Dune Imperium Leader Randomizer</h1>
+
+          <div className="main-content">
+            {/* Leader Selection Section */}
+            <section className="section">
+              <h2>Select Leaders</h2>
+              <div className="selection-controls">
+                <button onClick={selectAllLeaders} className="btn-secondary">
+                  Select All
+                </button>
+                <button onClick={deselectAllLeaders} className="btn-secondary">
+                  Deselect All
+                </button>
+                <span className="selection-count">
+                  {selectedLeaders.length} / {allLeaders.length} selected
+                </span>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* Player Number Selection */}
-        <section className="section">
-          <h2>Number of Players</h2>
-          <div className="player-selection">
-            {[2, 3, 4, 6].map((num) => (
-              <button
-                key={num}
-                className={`player-btn ${numberOfPlayers === num ? 'active' : ''}`}
-                onClick={() => {
-                  setNumberOfPlayers(num);
-                  setShowResults(false);
-                }}
-              >
-                {num}
+              <div className="leaders-grid">
+                {allLeaders.map((leader) => (
+                  <div
+                    key={leader}
+                    className={`leader-card ${selectedLeaders.includes(leader) ? 'selected' : 'deselected'}`}
+                    onClick={() => toggleLeader(leader)}
+                  >
+                    <span className="leader-name">{leader}</span>
+                    <span className="checkmark">{selectedLeaders.includes(leader) ? '✓' : ''}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Player Number Selection */}
+            <section className="section">
+              <h2>Number of Players</h2>
+              <div className="player-selection">
+                {[2, 3, 4, 6].map((num) => (
+                  <button
+                    key={num}
+                    className={`player-btn ${numberOfPlayers === num ? 'active' : ''}`}
+                    onClick={() => {
+                      setNumberOfPlayers(num);
+                      setShowResults(false);
+                    }}
+                  >
+                    {num}
+                  </button>
+                ))}
+              </div>
+              <p className="info-text">
+                Will select {numberOfPlayers + 1} leaders for {numberOfPlayers} players
+              </p>
+            </section>
+
+            {/* Action Buttons */}
+            <section className="section actions">
+              <button onClick={summonLeaders} className="btn-primary">
+                ⚔️ Summon the Leaders
               </button>
-            ))}
+              <button onClick={reset} className="btn-reset">
+                🔄 Reset
+              </button>
+            </section>
+
           </div>
-          <p className="info-text">
-            Will select {numberOfPlayers + 1} leaders for {numberOfPlayers} players
-          </p>
-        </section>
-
-        {/* Action Buttons */}
-        <section className="section actions">
-          <button onClick={summonLeaders} className="btn-primary">
-            ⚔️ Summon the Leaders
-          </button>
-          <button onClick={reset} className="btn-reset">
-            🔄 Reset
-          </button>
-        </section>
-
-      </div>
+        </div>
+      )}
 
       {/* Modal for Results */}
       {showResults && (
@@ -174,6 +183,10 @@ function App() {
             </div>
           </div>
         </div>
+      )}
+
+      {activeTab === 'cardList' && (
+        <CardList />
       )}
     </div>
   );
